@@ -1,0 +1,5 @@
+-r requirements.txt
+# Pruebas y generación de documentos de ejemplo
+pillow==11.0.0
+pytesseract==0.3.13
+pypdfium2==4.30.0

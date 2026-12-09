@@ -1,0 +1,68 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: sedeges
+      POSTGRES_PASSWORD: sedeges_demo
+      POSTGRES_DB: sedeges
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"  # para inspeccionar la base con DBeaver/pgAdmin/psql (solo desde tu equipo)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sedeges"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://sedeges:sedeges_demo@db:5432/sedeges
+      SECRET_KEY: ${SECRET_KEY:-cambiar-en-produccion-clave-demo}
+      CORS_ORIGINS: http://localhost:5173
+      # Bloqueo por intentos fallidos (ajusta si el documento del proyecto define otros valores).
+      LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:-5}
+      LOGIN_LOCKOUT_SECONDS: ${LOGIN_LOCKOUT_SECONDS:-300}
+      UPLOAD_DIR: /data/uploads
+      # Recuperación de contraseña: los correos de prueba llegan a Mailpit (http://localhost:8025).
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_FROM: ${SMTP_FROM:-SEDEGES Adopciones <no-responder@sedeges.local>}
+      # Google Document AI (opcional). Apagado por defecto: se usa el OCR local.
+      DOCAI_ENABLED: ${DOCAI_ENABLED:-false}
+      DOCAI_PROJECT_ID: ${DOCAI_PROJECT_ID:-}
+      DOCAI_LOCATION: ${DOCAI_LOCATION:-us}
+      DOCAI_PROCESSOR_ID: ${DOCAI_PROCESSOR_ID:-}
+      DOCAI_ACCESS_TOKEN: ${DOCAI_ACCESS_TOKEN:-}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  # Bandeja de correo de PRUEBA: atrapa los correos de recuperación de contraseña (nada sale a internet).
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"  # bandeja web: http://localhost:8025
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  uploads:

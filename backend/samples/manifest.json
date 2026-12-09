@@ -1,0 +1,206 @@
+[
+  {
+    "file": "01_cedula_valida.pdf",
+    "declared_type": "cedula_identidad",
+    "description": "Cédula vigente (PDF digital)",
+    "expect": {
+      "status": "cumple"
+    }
+  },
+  {
+    "file": "02_matrimonio_valido.pdf",
+    "declared_type": "certificado_matrimonio",
+    "description": "Certificado de matrimonio (PDF digital)",
+    "expect": {
+      "status": "cumple"
+    }
+  },
+  {
+    "file": "03_antecedentes_valido.pdf",
+    "declared_type": "antecedentes_penales",
+    "description": "Antecedentes penales emitidos hace 10 días",
+    "expect": {
+      "status": "cumple"
+    }
+  },
+  {
+    "file": "04_salud_valido.pdf",
+    "declared_type": "certificado_salud",
+    "description": "Certificado de salud vigente",
+    "expect": {
+      "status": "cumple"
+    }
+  },
+  {
+    "file": "05_socioeconomico_valido.pdf",
+    "declared_type": "informe_socioeconomico",
+    "description": "Informe socioeconómico vigente",
+    "expect": {
+      "status": "cumple"
+    }
+  },
+  {
+    "file": "06_domicilio_valido.pdf",
+    "declared_type": "certificado_domicilio",
+    "description": "Certificado de domicilio vigente",
+    "expect": {
+      "status": "cumple"
+    }
+  },
+  {
+    "file": "07_cedula_escaneo.png",
+    "declared_type": "cedula_identidad",
+    "description": "Cédula escaneada (PNG con ruido e inclinación)",
+    "expect": {
+      "status": "cumple",
+      "engine": "tesseract"
+    }
+  },
+  {
+    "file": "08_domicilio_pdf_escaneado.pdf",
+    "declared_type": "certificado_domicilio",
+    "description": "PDF escaneado sin capa de texto (solo imagen)",
+    "expect": {
+      "status": "cumple",
+      "engine": "tesseract"
+    }
+  },
+  {
+    "file": "09_domicilio_fecha_literal.pdf",
+    "declared_type": "certificado_domicilio",
+    "description": "Fecha escrita «15 de octubre de 2026»",
+    "expect": {
+      "status": "cumple"
+    }
+  },
+  {
+    "file": "10_salud_vencido.pdf",
+    "declared_type": "certificado_salud",
+    "description": "Certificado de salud de hace más de 2 años",
+    "expect": {
+      "status": "revisar",
+      "codes": [
+        "documento_vencido"
+      ]
+    }
+  },
+  {
+    "file": "11_domicilio_declarado_como_salud.pdf",
+    "declared_type": "certificado_salud",
+    "description": "Es un domicilio pero se sube como certificado de salud",
+    "expect": {
+      "status": "revisar",
+      "codes": [
+        "tipo_probable_otro"
+      ]
+    }
+  },
+  {
+    "file": "12_antecedentes_ci_distinta.pdf",
+    "declared_type": "antecedentes_penales",
+    "description": "Antecedentes con una CI distinta a la de la cédula (coherencia entre documentos)",
+    "expect": {
+      "status": "cumple",
+      "ci": "7654321",
+      "cross_check": "ci_inconsistente"
+    }
+  },
+  {
+    "file": "13_salud_fecha_futura.pdf",
+    "declared_type": "certificado_salud",
+    "description": "Fecha de emisión posterior a hoy",
+    "expect": {
+      "status": "revisar",
+      "codes": [
+        "fecha_futura"
+      ]
+    }
+  },
+  {
+    "file": "14_cedula_caducada.pdf",
+    "declared_type": "cedula_identidad",
+    "description": "Cédula cuya fecha de vencimiento ya pasó",
+    "expect": {
+      "status": "revisar",
+      "codes": [
+        "documento_caducado"
+      ]
+    }
+  },
+  {
+    "file": "15_cedula_borrosa.png",
+    "declared_type": "cedula_identidad",
+    "description": "Foto borrosa y de baja resolución",
+    "expect": {
+      "status": "revisar",
+      "any_codes": [
+        "confianza_baja",
+        "campo_baja_confianza",
+        "ci_no_detectada",
+        "sin_texto"
+      ]
+    }
+  },
+  {
+    "file": "16_pdf_sin_texto.pdf",
+    "declared_type": "certificado_salud",
+    "description": "Página en blanco: no hay nada que leer",
+    "expect": {
+      "status": "revisar",
+      "codes": [
+        "sin_texto"
+      ]
+    }
+  },
+  {
+    "file": "17_cedula_sin_numero.pdf",
+    "declared_type": "cedula_identidad",
+    "description": "Cédula donde no aparece el número",
+    "expect": {
+      "status": "revisar",
+      "codes": [
+        "ci_no_detectada"
+      ]
+    }
+  },
+  {
+    "file": "20_ejecutable_disfrazado.pdf",
+    "declared_type": "certificado_salud",
+    "description": "Un .exe renombrado a .pdf",
+    "expect": {
+      "http": 415
+    }
+  },
+  {
+    "file": "21_pdf_con_javascript.pdf",
+    "declared_type": "certificado_salud",
+    "description": "PDF con JavaScript embebido",
+    "expect": {
+      "http": 422
+    }
+  },
+  {
+    "file": "22_imagen_corrupta.png",
+    "declared_type": "cedula_identidad",
+    "description": "Cabecera PNG válida y datos truncados",
+    "expect": {
+      "http": 422
+    }
+  },
+  {
+    "file": "23_archivo_vacio.pdf",
+    "declared_type": "certificado_salud",
+    "description": "Archivo de 0 bytes",
+    "expect": {
+      "http": 422
+    }
+  },
+  {
+    "file": "24_formato_no_permitido.docx",
+    "declared_type": "certificado_salud",
+    "description": "Extensión no permitida",
+    "expect": {
+      "http": 415
+    }
+  }
+]
